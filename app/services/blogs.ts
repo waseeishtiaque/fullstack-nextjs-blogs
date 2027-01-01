@@ -1,5 +1,3 @@
-import { title } from "process"
-
 const blogs = [
   {
     id: 1,
