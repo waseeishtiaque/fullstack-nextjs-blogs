@@ -1,48 +1,27 @@
-const blogs = [
-  {
-    id: 1,
-    title: "Learning Next.js",
-    author: "Wasee",
-    url: "https://nextjs.org/docs",
-    likes: 5,
-  },
-  {
-    id: 2,
-    title: "learning again",
-    author: "wasee again",
-    url: "https://react.dev",
-    likes: 7,
-  },
-  {
-    id: 3,
-    title: "learning again and again",
-    author: "wasee again and again",
-    url: "https://developer.mozilla.org",
-    likes: 100,
-  },
-  {
-    id: 4,
-    title: "learning again and again and again",
-    author: "wasee again and again and again",
-    url: "https://www.typescriptlang.org",
-    likes: 101,
-  },
-]
+import { eq } from "drizzle-orm"
+import { db } from "../../db"
+import { blogs } from "../../db/schema"
 
-export const getBlogs = () => {
-  return blogs
+export const getBlogs = async () => {
+  return db.query.blogs.findMany()
 }
-let nextId = 5
 
-export const addBlog = (title: string, author: string, url: string) => {
-  blogs.push({ id: nextId++, title, author, url, likes: 0 })
+export const getBlogById = async (id: number) => {
+  return db.query.blogs.findFirst({
+    where: eq(blogs.id, id),
+  })
 }
-export const getBlogById = (id: number) => {
-  return blogs.find((blog) => blog.id === id)
+
+export const addBlog = async (title: string, author: string, url: string) => {
+  await db.insert(blogs).values({ title, author, url })
 }
-export const likeBlog = (id: number) => {
-  const blog = blogs.find((blog) => blog.id === id)
+
+export const likeBlog = async (id: number) => {
+  const blog = await getBlogById(id)
   if (blog) {
-    blog.likes = blog.likes + 1 
+    await db
+      .update(blogs)
+      .set({ likes: blog.likes + 1 })
+      .where(eq(blogs.id, id))
   }
 }
